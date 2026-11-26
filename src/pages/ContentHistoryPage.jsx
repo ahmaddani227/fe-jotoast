@@ -1,0 +1,249 @@
+import { useState, useMemo } from "react";
+import { Link } from "react-router";
+import {
+  Search,
+  Film,
+  Download,
+  ExternalLink,
+  Plus,
+  Calendar,
+  Inbox,
+  Filter,
+  Trash2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { MOCK_HISTORY_ITEMS } from "@/data/mockData";
+
+export default function ContentHistoryPage() {
+  const [historyList, setHistoryList] = useState(MOCK_HISTORY_ITEMS);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showEmptyState, setShowEmptyState] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  const filtered = useMemo(() => {
+    const term = searchTerm.toLowerCase();
+    return historyList.filter((item) =>
+      item.title.toLowerCase().includes(term)
+    );
+  }, [historyList, searchTerm]);
+
+  const handleDelete = (id) => {
+    setHistoryList((prev) => prev.filter((item) => item.id !== id));
+    setDeleteTarget(null);
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-800 border-amber-200">
+              FR-07 Riwayat Pembuatan
+            </Badge>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Riwayat Konten Promosi
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Daftar seluruh video promosi yang pernah dibuat. Anda dapat melihat detail, mengunduh, atau menghapus riwayat.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+          {/* Toggle Slicing Empty State */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowEmptyState(!showEmptyState)}
+            className="text-xs h-10 sm:h-9 cursor-pointer w-full sm:w-auto"
+          >
+            {showEmptyState ? "Tampilkan Data Mock" : "Simulasi Empty State"}
+          </Button>
+
+          <Link to="/create" className="w-full sm:w-auto">
+            <Button size="sm" className="gap-1.5 h-10 sm:h-9 text-xs font-semibold cursor-pointer w-full sm:w-auto">
+              <Plus className="size-4" />
+              <span>Buat Baru</span>
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      {/* Search & Filter Bar */}
+      <div className="flex items-center gap-3 bg-white p-2 sm:p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+          <Input
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Cari berdasarkan nama menu/konten..."
+            className="pl-9 h-10 sm:h-9 text-xs border-0 shadow-none focus-visible:ring-0"
+          />
+        </div>
+        <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 border-l border-slate-200 pl-3">
+          <Filter className="size-3.5" />
+          <span>Total: {showEmptyState ? 0 : filtered.length} Konten</span>
+        </div>
+      </div>
+
+      {/* History Grid or Empty State */}
+      {showEmptyState || filtered.length === 0 ? (
+        <Card className="border-slate-200/80 shadow-xs">
+          <CardContent className="py-16 flex flex-col items-center justify-center text-center gap-3">
+            <div className="size-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+              <Inbox className="size-7" />
+            </div>
+            <div>
+              <p className="font-bold text-slate-800 text-sm">Belum Ada Riwayat Konten</p>
+              <p className="text-xs text-slate-500 max-w-sm mt-0.5">
+                Mulai unggah video mentah produk Jotoast Anda untuk menghasilkan konten promosi AI pertama.
+              </p>
+            </div>
+            <Link to="/create" className="pt-2">
+              <Button size="sm" className="gap-1.5 text-xs cursor-pointer h-10 px-5">
+                <Plus className="size-3.5" />
+                <span>Buat Konten Pertama</span>
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {filtered.map((item) => (
+            <Card
+              key={item.id}
+              className="group border-slate-200/80 hover:border-primary/50 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col"
+            >
+              {/* Thumbnail 16:9 Header */}
+              <div
+                className={`relative aspect-[16/9] w-full bg-gradient-to-br ${item.thumbnailBg} flex items-center justify-center text-white p-4`}
+              >
+                <div className="size-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Film className="size-5" />
+                </div>
+                <div className="absolute top-2.5 right-2.5">
+                  <Badge variant="secondary" className="text-[10px] bg-black/60 text-white border-0 font-medium backdrop-blur-xs">
+                    {item.duration}
+                  </Badge>
+                </div>
+                <div className="absolute bottom-2.5 left-2.5">
+                  <Badge variant="secondary" className="text-[10px] bg-black/60 text-white border-0 font-normal backdrop-blur-xs">
+                    {item.platform}
+                  </Badge>
+                </div>
+              </div>
+
+              {/* Card Body */}
+              <CardContent className="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="size-3" />
+                      {item.createdAt}
+                    </span>
+                    <Badge variant="outline" className="text-[9px] text-emerald-700 bg-emerald-50 border-emerald-200 py-0">
+                      Selesai
+                    </Badge>
+                  </div>
+                  <h3 className="font-bold text-sm text-slate-900 group-hover:text-primary transition-colors line-clamp-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 line-clamp-1">
+                    Gaya: <span className="font-medium text-slate-700">{item.style}</span>
+                  </p>
+                </div>
+
+                <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                  {/* Download Action */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => alert(`Mengunduh file video untuk ${item.title}`)}
+                    className="text-xs text-slate-600 hover:text-slate-900 h-8 gap-1 px-2 cursor-pointer"
+                    title="Unduh Video"
+                  >
+                    <Download className="size-3.5" />
+                    <span className="inline">Unduh</span>
+                  </Button>
+
+                  {/* Detail Action -> /history/:id */}
+                  <div className="flex items-center gap-1.5">
+                    <Link to={`/history/${item.id}`}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-xs h-8 gap-1 text-primary border-primary/30 hover:bg-primary/5 cursor-pointer"
+                      >
+                        <span>Detail</span>
+                        <ExternalLink className="size-3" />
+                      </Button>
+                    </Link>
+
+                    {/* Quick Delete Button */}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setDeleteTarget(item)}
+                      className="size-8 p-0 rounded-lg text-slate-400 hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+                      title={`Hapus riwayat ${item.title}`}
+                      aria-label={`Hapus riwayat ${item.title}`}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Centralized Delete Confirmation Dialog */}
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent className="sm:max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base text-slate-900">
+              Hapus Riwayat Konten?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-xs text-slate-500">
+              Apakah Anda yakin ingin menghapus <b>"{deleteTarget?.title}"</b> dari riwayat? Tindakan ini tidak dapat dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col-reverse sm:flex-row gap-2 sm:gap-0">
+            <AlertDialogCancel
+              onClick={() => setDeleteTarget(null)}
+              className="text-xs h-9 cursor-pointer w-full sm:w-auto"
+            >
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteTarget && handleDelete(deleteTarget.id)}
+              className="text-xs h-9 bg-destructive text-white hover:bg-destructive/90 cursor-pointer w-full sm:w-auto"
+            >
+              Ya, Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
